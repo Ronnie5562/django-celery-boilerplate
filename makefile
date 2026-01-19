@@ -61,8 +61,7 @@ resetdb: ## Reset database (#!DANGER: destroys data)
 .PHONY: docker_shell
 container_shell: ## Open a shell in the Django container
 	@echo "Opening shell in Django container..."
-	cd docker && \
-	docker-compose run app bash
+	docker-compose --env-file $(ENV_FILE) run app bash
 
 .PHONY: dev
 dev: ## Start all containers in dev mode
@@ -72,6 +71,7 @@ dev: ## Start all containers in dev mode
 .PHONY: up
 up: ## Start all containers in detached mode
 	@echo "Starting containers..."
+	docker-compose -f $(DOCKER_COMPOSE_FILE) --env-file $(ENV_FILE) build --no-cache app
 	docker-compose -f $(DOCKER_COMPOSE_FILE) --env-file $(ENV_FILE) up -d
 
 .PHONY: down
@@ -102,6 +102,11 @@ logs: ## View container logs
 .PHONY: ps
 ps: ## List containers
 	docker-compose -f $(DOCKER_COMPOSE_FILE) ps
+
+.PHONY: docker-migrate
+docker-migrate: ## Apply migrations in Docker container
+	@echo "Applying migrations in container..."
+	docker-compose -f $(DOCKER_COMPOSE_FILE) --env-file $(ENV_FILE) exec -T app python manage.py migrate --noinput
 
 .PHONY: clean-docker
 clean-docker: ## Clean up Docker resources
